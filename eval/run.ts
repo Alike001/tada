@@ -8,7 +8,7 @@ const truth: Record<string, [string, number[][] | null][]> = JSON.parse(execFile
 const size = JSON.parse(execFileSync('python3', ['-c', 'import json,sys;from PIL import Image;print(json.dumps({k:Image.open(f"{sys.argv[1]}/img/{k}.jpg").size for k in sys.argv[2:]}))', D, ...Object.keys(truth)]).toString())
 const iou = (a: number[], b: number[]) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0; const i = w * h, s = (r: number[]) => (r[2] - r[0]) * (r[3] - r[1]); return i / (s(a) + s(b) - i) }
 // answers already received are kept and never asked for again
-const file = new URL('./out.json', import.meta.url), old: { k: string; raw: unknown }[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
+const file = new URL(process.argv[3] ?? './out.json', import.meta.url), old: { k: string; raw: unknown }[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : []
 const log: unknown[] = []; const n = { said: 0, split: 0, drawn: 0, found: 0, wrong: 0, none: 0, absent: 0, refused: 0 }
 for (const [k, lines] of Object.entries(truth)) {
   const t0 = Date.now(), words: Word[] = [], at: number[][] = []
@@ -26,6 +26,6 @@ for (const [k, lines] of Object.entries(truth)) {
     else { n.drawn++; const c = b && [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; r = !b ? (n.none++, 'no box') : ok.some(a => c![0] >= a[0] && c![0] <= a[2] && c![1] >= a[1] && c![1] <= a[3] && iou(a, b) >= 0.3) ? (n.found++, 'right') : (n.wrong++, 'WRONG') }
     if (r !== 'right' || !own) console.log(k, own ? '' : 'NOT SPLIT', r, '|', s, '|', p?.name ?? '-')
   })
-  await new Promise(r => setTimeout(r, kept ? 0 : Math.max(0, 29000 - Date.now() + t0)))
+  await new Promise(r => setTimeout(r, kept ? 0 : Math.max(0, 22000 - Date.now() + t0)))
 }
 writeFileSync(file, JSON.stringify(log, null, 1)); console.log(n, 'split', (n.split / n.said * 100).toFixed(1) + '%', 'found', (n.found / n.drawn * 100).toFixed(1) + '%')

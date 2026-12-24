@@ -64,6 +64,7 @@ Saved drawings stay on the device. The photo and recording are sent once to Groq
 
 - No blind parent and no real child has tested it yet. That is the next step.
 - The AI test used typed talks in English, not children's speech.
+- It is made for drawings. We tried family photos too: the AI found only 10 of 17 things before the free limit stopped the test, so we left them out (`eval/PHOTOS.md`).
 - Some families in the research also liked raised paper they could feel. Tada doesn't replace that.
 - The free AI plan allows about 100 pictures a day. After that, the child points by hand.
 - The family file may show only a preview on some phones until it is opened in a browser.

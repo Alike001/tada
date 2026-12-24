@@ -1,0 +1,453 @@
+[
+ {
+  "k": "10",
+  "raw": [
+   {
+    "from": 0,
+    "to": 8,
+    "name": "old house",
+    "box": [
+     52,
+     52,
+     957,
+     438
+    ]
+   },
+   {
+    "from": 9,
+    "to": 15,
+    "name": "red car",
+    "box": [
+     654,
+     318,
+     825,
+     472
+    ]
+   },
+   {
+    "from": 16,
+    "to": 21,
+    "name": "me",
+    "box": [
+     422,
+     404,
+     488,
+     608
+    ]
+   },
+   {
+    "from": 22,
+    "to": 28,
+    "name": "dog Sandy",
+    "box": [
+     288,
+     484,
+     412,
+     608
+    ]
+   },
+   {
+    "from": 29,
+    "to": 34,
+    "name": "garage door",
+    "box": [
+     498,
+     318,
+     825,
+     438
+    ]
+   },
+   {
+    "from": 35,
+    "to": 42,
+    "name": "yellow coat",
+    "box": [
+     798,
+     532,
+     928,
+     558
+    ]
+   },
+   {
+    "from": 43,
+    "to": 49,
+    "name": "bicycle",
+    "box": null
+   }
+  ],
+  "parts": [
+   {
+    "name": "Old house",
+    "text": "This is our old house with the red roof.",
+    "from": 0,
+    "to": 8,
+    "start": 0,
+    "end": 3.575,
+    "box": [
+     0.052000000000000005,
+     0.07575113808801215,
+     0.9049999999999999,
+     0.5623065250379362
+    ]
+   },
+   {
+    "name": "Red car",
+    "text": "Dad's little red car is parked outside.",
+    "from": 9,
+    "to": 15,
+    "start": 3.575,
+    "end": 6.375,
+    "box": [
+     0.654,
+     0.46324734446130494,
+     0.17099999999999993,
+     0.22433990895295913
+    ]
+   },
+   {
+    "name": "Me",
+    "text": "That's me standing on the drive.",
+    "from": 16,
+    "to": 21,
+    "start": 6.375,
+    "end": 8.775,
+    "box": [
+     0.422,
+     0.5885280728376328,
+     0.06599999999999995,
+     0.29717754172989375
+    ]
+   },
+   {
+    "name": "Dog Sandy",
+    "text": "Our dog Sandy was still a puppy.",
+    "from": 22,
+    "to": 28,
+    "start": 8.775,
+    "end": 11.575000000000001,
+    "box": [
+     0.28800000000000003,
+     0.7050682852807284,
+     0.12399999999999994,
+     0.1806373292867981
+    ]
+   },
+   {
+    "name": "Garage door",
+    "text": "The garage door was red too.",
+    "from": 29,
+    "to": 34,
+    "start": 11.575000000000001,
+    "end": 13.975000000000001,
+    "box": [
+     0.498,
+     0.46324734446130494,
+     0.32699999999999996,
+     0.17481031866464342
+    ]
+   },
+   {
+    "name": "Yellow coat",
+    "text": "Somebody left a yellow coat on the grass.",
+    "from": 35,
+    "to": 42,
+    "start": 13.975000000000001,
+    "end": 17.175,
+    "box": [
+     0.7979999999999999,
+     0.7749924127465857,
+     0.13000000000000012,
+     0.03787556904400602
+    ]
+   },
+   {
+    "name": "Bicycle",
+    "text": "My bicycle is leaning on the wall.",
+    "from": 43,
+    "to": 49,
+    "start": 17.175,
+    "end": 20.250000000000004,
+    "box": null
+   }
+  ]
+ },
+ {
+  "k": "11",
+  "raw": [
+   {
+    "from": 0,
+    "to": 5,
+    "name": "white curly dog",
+    "box": [
+     134,
+     588,
+     701,
+     998
+    ]
+   },
+   {
+    "from": 6,
+    "to": 12,
+    "name": "Sam",
+    "box": [
+     58,
+     348,
+     468,
+     998
+    ]
+   },
+   {
+    "from": 13,
+    "to": 22,
+    "name": "Leo",
+    "box": [
+     382,
+     208,
+     838,
+     848
+    ]
+   },
+   {
+    "from": 23,
+    "to": 32,
+    "name": "Kim",
+    "box": [
+     96,
+     628,
+     478,
+     998
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "name": "White curly dog",
+    "text": "This is our white curly dog.",
+    "from": 0,
+    "to": 5,
+    "start": 0,
+    "end": 2.375,
+    "box": [
+     0.13399999999999998,
+     0.784,
+     0.567,
+     0.21599999999999997
+    ]
+   },
+   {
+    "name": "Sam",
+    "text": "Sam has his arms around the dog.",
+    "from": 6,
+    "to": 12,
+    "start": 2.375,
+    "end": 5.175000000000001,
+    "box": [
+     0.058,
+     0.46399999999999997,
+     0.41,
+     0.536
+    ]
+   },
+   {
+    "name": "Leo",
+    "text": "Leo is kneeling at the back with his glasses on.",
+    "from": 13,
+    "to": 22,
+    "start": 5.175000000000001,
+    "end": 9.175,
+    "box": [
+     0.38199999999999995,
+     0.2773333333333333,
+     0.456,
+     0.7226666666666667
+    ]
+   },
+   {
+    "name": "Kim",
+    "text": "Kim is standing up in the blue shirt and shorts.",
+    "from": 23,
+    "to": 32,
+    "start": 9.175,
+    "end": 13.175,
+    "box": [
+     0.096,
+     0.8373333333333334,
+     0.382,
+     0.16266666666666663
+    ]
+   }
+  ]
+ },
+ {
+  "k": "13",
+  "raw": [
+   {
+    "from": 0,
+    "to": 12,
+    "name": "Maria",
+    "box": [
+     278,
+     162,
+     402,
+     605
+    ]
+   },
+   {
+    "from": 13,
+    "to": 20,
+    "name": "big dark dog",
+    "box": [
+     328,
+     352,
+     532,
+     622
+    ]
+   },
+   {
+    "from": 21,
+    "to": 32,
+    "name": "tall cousin",
+    "box": [
+     622,
+     118,
+     762,
+     332
+    ]
+   },
+   {
+    "from": 33,
+    "to": 38,
+    "name": "Tom",
+    "box": [
+     382,
+     238,
+     492,
+     452
+    ]
+   },
+   {
+    "from": 39,
+    "to": 47,
+    "name": "little one",
+    "box": [
+     658,
+     282,
+     818,
+     572
+    ]
+   },
+   {
+    "from": 48,
+    "to": 55,
+    "name": "garden hose",
+    "box": [
+     342,
+     472,
+     998,
+     668
+    ]
+   },
+   {
+    "from": 56,
+    "to": 61,
+    "name": "tractor",
+    "box": null
+   }
+  ],
+  "parts": [
+   {
+    "name": "Maria",
+    "text": "Maria is on the left, standing up. She is holding the new puppy.",
+    "from": 0,
+    "to": 12,
+    "start": 0,
+    "end": 5.175000000000001,
+    "box": [
+     0.27799999999999997,
+     0.2418662519440124,
+     0.124,
+     0.6613996889580094
+    ]
+   },
+   {
+    "name": "Big dark dog",
+    "text": "The big dark dog is sitting in front.",
+    "from": 13,
+    "to": 20,
+    "start": 5.175000000000001,
+    "end": 8.375,
+    "box": [
+     0.328,
+     0.5255365474339035,
+     0.2039999999999999,
+     0.4031104199066874
+    ]
+   },
+   {
+    "name": "Tall cousin",
+    "text": "Our tall cousin is standing at the back in a checked shirt.",
+    "from": 21,
+    "to": 32,
+    "start": 8.375,
+    "end": 13.175,
+    "box": [
+     0.622,
+     0.17617418351477449,
+     0.14,
+     0.31950233281492996
+    ]
+   },
+   {
+    "name": "Tom",
+    "text": "Tom has his stripy jumper on.",
+    "from": 33,
+    "to": 38,
+    "start": 13.175,
+    "end": 15.575000000000001,
+    "box": [
+     0.38199999999999995,
+     0.3553343701399689,
+     0.11000000000000004,
+     0.31950233281492996
+    ]
+   },
+   {
+    "name": "Little one",
+    "text": "The little one in the white shirt is me.",
+    "from": 39,
+    "to": 47,
+    "start": 15.575000000000001,
+    "end": 19.175000000000004,
+    "box": [
+     0.6579999999999999,
+     0.4210264385692068,
+     0.16000000000000003,
+     0.43297045101088655
+    ]
+   },
+   {
+    "name": "Garden hose",
+    "text": "There is the garden hose on the ground.",
+    "from": 48,
+    "to": 55,
+    "start": 19.175000000000004,
+    "end": 22.375,
+    "box": [
+     0.34199999999999997,
+     0.7046967340590979,
+     0.6559999999999999,
+     0.2926283048211509
+    ]
+   },
+   {
+    "name": "Tractor",
+    "text": "Grandad's tractor is by the door.",
+    "from": 56,
+    "to": 61,
+    "start": 22.375,
+    "end": 25.050000000000004,
+    "box": null
+   }
+  ]
+ }
+]
