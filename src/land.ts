@@ -14,7 +14,8 @@ export function land(app: HTMLElement) {
   app.innerHTML = `
 <section class="first">
   <div class="say"><h1 tabindex="-1">Children’s drawings that talk.</h1>
-  <p class="lead">Your child tells you about their drawing. You slide a finger over it and hear each part in their own voice, even if you can’t see it.</p></div>
+  <p class="lead">Your child tells you about their drawing. You slide a finger over it and hear each part in their own voice, even if you can’t see it.</p>
+  <ol class="quick"><li><b>Photo.</b> Snap the drawing.</li><li><b>Talk.</b> The child says what’s in it.</li><li><b>Touch.</b> You slide a finger and listen.</li></ol></div>
   <div class="split">
     <div class="light"><p class="tag">What Tobi drew</p>
       <div class="twin"><img alt="A child’s drawing: a tall purple and green house, a mother in a red dress, a small child beside her, a very tall flower and a big sun." src="${src}" width="${width}" height="${height}">
@@ -44,7 +45,7 @@ export function land(app: HTMLElement) {
   <div class="step3">${crop(255, 10, 330)}<h3>Tell</h3><p>Take a photo of the drawing. Your child presses one button and talks about it, the way they would to you.</p></div>
   <div class="step3">${crop(500, 215, 330, path(2, 'dots'))}<h3>Check</h3><p>AI finds the place for each thing they said. Your child says “Yes”, or touches the right spot. Nothing is saved without that.</p></div>
   <div class="step3 dim">${crop(500, 215, 330, `<clipPath id="only">${path(2)}</clipPath><image href="${src}" width="${width}" height="${height}" clip-path="url(#only)"/>`, 'opacity="0"')}<h3>Touch</h3><p>Slide a finger. A soft tone rises as you get closer to something, and then you hear your child.</p></div>
-  <p class="go"><a class="btn main" href="#/new">Add a drawing</a> <span>No account. Nothing to install.</span></p>
+  <p class="go"><a class="btn main" href="#/new">Add a drawing</a> <a class="btn" href="#/new/tobi">Try it with Tobi’s drawing</a> <span>No account. Nothing to install.</span></p>
 </section>
 
 <section class="why" id="why"><h2>The research points the same way.</h2>
@@ -52,6 +53,7 @@ export function land(app: HTMLElement) {
     <p class="small"><a href="https://afb.org/sites/default/files/2026-09/New%20Doors%20New%20Locks%20-%20AI%20Blindness%20Report%20-%20Accessible.pdf">American Foundation for the Blind, August 2026</a>. The survey is about picture descriptions of every kind, not only drawings.</p></div>
   <div><blockquote>“I hate that AI dude!”</blockquote><p>The son of a parent in the study, who is blind or has low vision, after AI got a picture wrong. In that study, parents preferred the child’s own story, and children wanted to correct the AI before their parent heard it.</p>
     <p class="small"><a href="https://arxiv.org/abs/2407.18874">Chheda-Kothary, Wobbrock and Froehlich, 2024</a>. The study spoke with 14 blind and low-vision people, and five families.</p></div></div>
+  <p class="lead">In another study, blind people treasured the descriptions that people around them had given them. But in a long recording, it was hard to find the moment they wanted. In Tada, you find it by touching it. <a href="https://doi.org/10.1145/3613904.3641940">Yoo and others, CHI 2024</a></p>
   <p class="lead">So in Tada the child is the storyteller. AI does the slow, fiddly job in the middle: hearing where one thing ends and the next begins, and finding each one on the paper.</p>
 </section>
 
@@ -71,7 +73,7 @@ export function land(app: HTMLElement) {
   <details><summary>Does it work with a screen reader or a keyboard?</summary><p>Every part of a drawing is also a button with a name, so you can explore without sliding. We have not yet tested with people who use a screen reader every day.</p></details>
   <details><summary>Is it only for blind parents?</summary><p>No. They are who we built it for first. A grandparent, or a parent who wants to remember what a drawing meant, can use it the same way.</p></details>
   <details><summary>Has a blind parent tried it?</summary><p>Not yet. The need comes from published research, and our tests used invented talks. Some families in that research also liked raised paper they could feel. Trying Tada with real families is the next step.</p></details>
-  <details><summary>Has anyone done something like this before?</summary><p>Yes. <a href="https://github.com/makeabilitylab/ArtInsight">ArtInsight</a>, from the University of Washington, describes children’s art with AI and records the child. Tada shares none of its code, and is built around touching a place to hear the child.</p></details>
+  <details><summary>Has anyone done something like this before?</summary><p>Yes, parts of it. Microsoft’s <a href="https://techcrunch.com/2019/03/12/blind-users-can-now-explore-photos-by-touch-with-microsofts-seeing-ai">Seeing AI</a> lets you touch a photo and hear AI name what is there. <a href="https://github.com/makeabilitylab/ArtInsight">ArtInsight</a>, from the University of Washington, describes children’s art with AI and records the child. Tada shares none of its code, and joins the two ideas: you touch a place, and it is the child who answers.</p></details>
 </section>
 
 <section class="end"><h2>There’s a drawing on your fridge right now.</h2><p class="lead">Ask the artist about it.</p><a class="btn" href="#/new">Add a drawing</a></section>

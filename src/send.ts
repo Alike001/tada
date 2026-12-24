@@ -6,8 +6,8 @@ import { decode } from './sound.ts'
 const base64 = async (b: Blob) => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }
 
 /** Phones record in different formats and can't all play each other's, so the voice is sent as plain WAV. */
-async function wav(voice: Blob, rate = 16_000) {
-  const heard = await decode(voice), off = new OfflineAudioContext(1, Math.max(1, Math.ceil(heard.duration * rate)), rate), src = off.createBufferSource()
+export async function wav(voice: Blob, seconds = Infinity, rate = 16_000) {
+  const heard = await decode(voice), off = new OfflineAudioContext(1, Math.max(1, Math.ceil(Math.min(seconds, heard.duration) * rate)), rate), src = off.createBufferSource()
   src.buffer = heard; src.connect(off.destination); src.start()
   const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2)), text = (at: number, s: string) => [...s].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)))
   text(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); text(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true)

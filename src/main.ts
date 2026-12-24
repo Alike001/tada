@@ -40,7 +40,7 @@ async function route() {
   if (spot && here === '/') return // a link inside the landing page: the browser scrolls
   const turn = ++visit; leave(); leave = () => {}; here = now; scrollTo(0, 0)
   app.className = page ? '' : 'land'
-  const off = page === 'new' ? make(app, id => { location.hash = `#/see/${id}` }) : page === 'see' ? await see(id) : page === 'mine' ? await mine() : land(app)
+  const off = page === 'new' ? make(app, id => { location.hash = `#/see/${id}` }, id === 'tobi') : page === 'see' ? await see(id) : page === 'mine' ? await mine() : land(app)
   if (turn !== visit) return off()
   leave = off
   if (spot) document.querySelector(spot)?.scrollIntoView()

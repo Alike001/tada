@@ -3,6 +3,8 @@ import { $, esc, outline } from './dom.ts'
 import { save, type Drawing, type Part, type Point } from './model.ts'
 import { pauses, record } from './record.ts'
 import { boxed, middle, spot } from './shape.ts'
+import { sample } from './sample.ts'
+import { wav } from './send.ts'
 import * as sound from './sound.ts'
 
 type Found = { name: string; text: string; start: number; end: number; box: number[] | null }
@@ -14,14 +16,17 @@ async function shrink(file: File, max = 1280) {
   return { picture: await new Promise<Blob>((ok, no) => c.toBlob(b => (b ? ok(b) : no()), 'image/jpeg', 0.85)), width: c.width, height: c.height }
 }
 
-export function make(el: HTMLElement, done: (id: string) => void) {
+/** `practice` starts with Tobi's drawing and voice, so anyone can see it work with no drawing and no microphone. */
+export function make(el: HTMLElement, done: (id: string) => void, practice = false) {
   let gone = false, stopTalk = () => {}, url = ''
-  const step = (n: number, title: string, body: string) => { el.innerHTML = `<p class="step">Step ${n} of 3</p><h1 tabindex="-1">${title}</h1>${body}`; $('h1', el).focus() }
+  const step = (n: number, title: string, body: string) => { el.innerHTML = `<ol class="steps">${['Photo', 'Talk', 'Check'].map((s, i) => `<li${i + 1 === n ? ' aria-current="step"' : ''}>${i + 1}. ${s}</li>`).join('')}</ol><h1 tabindex="-1">${title}</h1>${body}`; $('h1', el).focus() }
   const picture = (w: number, h: number) => `<div class="pic" style="aspect-ratio:${w}/${h}"><img alt="The drawing" src="${url}"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div>`
 
   function photo(problem = '') {
-    step(1, 'Take a photo of the drawing', `<p class="lead">Lay it flat in good light, and fill the photo with the paper.</p>
-      ${problem && `<p class="problem" role="alert">${problem}</p>`}<label class="btn main">Take or choose a photo<input type="file" accept="image/*"></label>`)
+    step(1, 'Take a photo of the drawing', `<p class="lead">Then the person who drew it talks about it out loud, and Tada finds each thing they say.</p>
+      ${problem && `<p class="problem" role="alert">${problem}</p>`}<label class="btn main">Take or choose a photo<input type="file" accept="image/*"></label>
+      <p class="small">Lay the drawing flat in good light, and fill the photo with the paper.</p>
+      <p class="after">No drawing with you? <a href="#/new/tobi">Try it with Tobi’s drawing</a></p>`)
     $<HTMLInputElement>('input', el).onchange = async e => {
       const file = (e.target as HTMLInputElement).files?.[0]; if (!file) return
       try { const p = await shrink(file); if (gone) return; url = URL.createObjectURL(p.picture); talk(p) } catch { photo('That picture could not be opened. Please try another one.') }
@@ -29,9 +34,9 @@ export function make(el: HTMLElement, done: (id: string) => void) {
   }
 
   function talk(p: Awaited<ReturnType<typeof shrink>>, problem = '') {
-    step(2, 'Now tell them about your drawing', `<p class="lead">Say what everything is, like “This is you, Mummy” and “This is our dog”.</p>${picture(p.width, p.height)}
+    step(2, practice ? 'Tobi has told his mum about this drawing' : 'Now talk about your drawing, out loud', `<p class="lead">${practice ? 'Let AI listen to Tobi and find each thing he talks about. Or talk about the drawing yourself.' : 'Press the button, then say three or four things you drew. For example: “This is you, Mummy.” “This is our dog.”'}</p>${picture(p.width, p.height)}
       ${problem && `<p class="problem" role="alert">${problem}</p>`}
-      <div class="row"><button class="main go">Start talking</button><span class="meter" aria-hidden="true"><i></i></span></div><p class="status" role="status"></p>
+      <div class="row">${practice ? '<button class="main tobi">Use Tobi’s voice</button>' : ''}<button class="${practice ? '' : 'main '}go">${practice ? 'Talk myself' : 'Start talking'}</button><span class="meter" aria-hidden="true"><i></i></span></div><p class="status" role="status"></p>
       <p class="small">When you finish, the photo and your voice are sent to Groq, an AI service, to match your words to the drawing. Tada does not keep a copy. Everything is saved on this device only.</p>`)
     const go = $<HTMLButtonElement>('.go', el), status = $('.status', el), bar = $('.meter i', el)
     go.onclick = async () => {
@@ -39,9 +44,17 @@ export function make(el: HTMLElement, done: (id: string) => void) {
       go.disabled = true
       try { r = await record((n, s) => { bar.style.width = Math.min(100, n * 160) + '%'; if (s > 80) status.textContent = 'Nearly out of time.' }) } catch { return talk(p, 'Tada needs the microphone to hear you. Please allow it, then try again.') }
       if (gone) return r.stop()
-      stopTalk = r.stop; go.disabled = false; go.textContent = 'I’m finished'; go.onclick = r.stop; status.textContent = 'Listening.'
-      const voice = await r.blob; if (gone) return
-      go.disabled = true; bar.style.width = '0'; status.textContent = 'Finding everything you talked about.'
+      stopTalk = r.stop; go.disabled = false; go.textContent = 'I’m finished'; go.onclick = r.stop; status.textContent = 'Listening. Say what one thing is, stop for a moment, then say the next.'; $('.tobi', el)?.remove()
+      use(await r.blob)
+    }
+    const tobi = el.querySelector<HTMLButtonElement>('.tobi')
+    if (tobi) tobi.onclick = async () => {
+      tobi.disabled = true
+      try { await sound.wake(); use(await wav(await (await fetch('/sample/voice.mp3')).blob(), sample.parts.at(-1)!.end)) } catch { if (!gone) talk(p, 'Tobi’s voice could not be loaded. Please check your connection and try again.') }
+    }
+    async function use(voice: Blob) {
+      if (gone) return
+      go.disabled = true; bar.style.width = '0'; status.textContent = practice ? 'Listening to the talk and looking at the drawing. This takes about ten seconds.' : 'Finding everything you talked about. This takes about ten seconds.'
       try {
         await sound.wake(); const heard = await sound.decode(voice), parts = await find(p, voice, heard); if (gone) return
         if (!parts.length) return talk(p, 'Tada could not hear any words. Try again, a little closer to the phone.')
@@ -96,6 +109,9 @@ export function make(el: HTMLElement, done: (id: string) => void) {
     }
     next(0)
   }
-  photo()
+  if (practice) {
+    step(2, 'Getting Tobi’s drawing', '')
+    fetch(sample.src).then(r => r.blob()).then(picture => { if (gone) return; url = URL.createObjectURL(picture); talk({ picture, width: sample.width, height: sample.height }) }).catch(() => { if (!gone) { practice = false; photo('Tobi’s drawing could not be loaded. You can use your own.') } })
+  } else photo()
   return () => { gone = true; stopTalk(); sound.hush(); if (url) URL.revokeObjectURL(url) }
 }

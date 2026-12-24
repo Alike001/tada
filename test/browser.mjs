@@ -24,7 +24,7 @@ await S('Page.navigate', { url: base + '#/new' }); await until(q('input[type=fil
 const { root } = await S('DOM.getDocument'), { nodeId } = await S('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[type=file]' })
 await S('DOM.setFileInputFiles', { nodeId, files: [new URL('../public/sample/drawing.jpg', import.meta.url).pathname] })
 ok('photo opens', await until(q('.go')))
-await click('Start talking'); ok('recording starts', await until(q('.status') + ".textContent=='Listening.'")); await z(23500); await shot('talk'); const t0 = Date.now(); await click('finished')
+await click('Start talking'); ok('recording starts', await until(q('.status') + ".textContent.startsWith('Listening.')")); await z(23500); await shot('talk'); const t0 = Date.now(); await click('finished')
 ok('parts come back', await until("!!document.querySelector('#app>.count')", 60), `${((Date.now() - t0) / 1000).toFixed(1)}s`)
 await z(300); await shot('check')
 const total = Number((await J(q('.count') + '.textContent'))?.split(' of ')[1]); ok(live ? 'the six things said come back as six parts' : 'the pauses give parts to point at', live ? total == 6 : total >= 6, String(total))
@@ -48,4 +48,6 @@ ok('the file opens with no internet', await until("!!" + q('#it .start')) && awa
 await J(q('#it .parts button') + '.click()'); ok('and the child speaks from it', await until(q('#it path.on') + '!=null')); await shot('sent')
 await S('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await S('Page.navigate', { url: back }); await until(q('#it .start')); await S('Page.reload'); ok('still there after closing the app', await until(q('#it .start')))
 await S('Page.navigate', { url: base + '#/mine' }); ok('it is in the gallery', await until("document.querySelectorAll('.gallery li').length==1"))
+await S('Page.navigate', { url: base + '#/new/tobi' }); ok('Tobi’s drawing opens with no photo needed', await until("!!" + q('.tobi'))); ok('the button is on screen without scrolling', await J(q('.tobi') + '.getBoundingClientRect().bottom<=innerHeight')); await shot('tobi')
+if (!live) { await click('Use Tobi'); ok('it works with no microphone', await until(q('#app>.count') + "?.textContent.startsWith('Part 1 of')")) }
 ok('no errors on the page', !errs.length, errs.join()); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); c.kill(); process.exit(bad ? 1 : 0)

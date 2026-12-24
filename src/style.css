@@ -16,3 +16,4 @@ button,.btn{font:700 17px 'Atkinson Hyperlegible Next Variable',Verdana,sans-ser
 .spot{position:absolute;opacity:0;padding:0;min-height:0;border:0}.spot:focus{opacity:1;background:none}
 main:not(.land) h1{font-weight:800;margin-bottom:10px}.pic+.row{margin-top:18px}main:not(.land) .count{margin-bottom:10px}
 .said{font:400 28px/1.2 'Gochi Hand',cursive;min-height:2.4em}
+.steps{list-style:none;padding:0;display:flex;gap:8px;margin:6px 0 18px}.steps li{flex:1;max-width:190px;border-top:6px solid #ccc;padding-top:6px;font-size:16px}.steps [aria-current]{border-color:#15130f;font-weight:700}#app:not(.land) .pic:not(:has(.start)){max-height:46vh}
