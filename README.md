@@ -1,5 +1,7 @@
 # Tada: children's drawings that talk
 
+**Try it: [tada-drawings.vercel.app](https://tada-drawings.vercel.app)**. Press "Start with sound", then slide a finger over the black side.
+
 A child tells the story of their drawing. A parent who can't see it slides a finger over the picture and hears each part in the child's own voice.
 
 ## Why

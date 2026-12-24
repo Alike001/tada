@@ -1,6 +1,6 @@
-// The whole product in real Chrome, phone-sized: node test/browser.mjs MIC.wav [live] (needs `npm run dev`)
+// The whole product in real Chrome, phone-sized: node test/browser.mjs MIC.wav [live] (needs `npm run dev`, or SITE=https://...)
 import { spawn } from 'node:child_process'; import { mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'
-const [mic, live] = process.argv.slice(2), dir = mkdtempSync(tmpdir() + '/tada-'), base = 'http://localhost:5173/'
+const [mic, live] = process.argv.slice(2), dir = mkdtempSync(tmpdir() + '/tada-'), base = process.env.SITE ?? 'http://localhost:5173/'
 const c = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--remote-debugging-port=0', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + mic + '%noloop', '--user-data-dir=' + dir, 'about:blank'])
 const port = await new Promise(r => c.stderr.on('data', d => { const m = /:(\d+)\/devtools/.exec(d); if (m) r(m[1]) }))
 const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type == 'page'), ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r)
