@@ -67,7 +67,7 @@ export function make(el: HTMLElement, done: (id: string) => void) {
     const next = (i: number) => {
       if (i >= parts.length) return kept.length ? name() : talk(p, 'No parts were kept. Let’s try telling it again.')
       const part = parts[i]
-      step(3, 'Did I find the right places?', `<p class="count">${i + 1} of ${parts.length}</p>${picture(p.width, p.height)}
+      step(3, part.box ? 'Did I find the right place?' : 'Where is this on your drawing?', `<p class="count">Part ${i + 1} of ${parts.length}</p>${picture(p.width, p.height)}
         <p class="said">${part.text ? `“${esc(part.text)}”` : ''}</p><p class="ask" role="status"></p><div class="row answers"></div>`)
       const pic = $('.pic', el), line = el.querySelector('path')!, ask = $('.ask', el), row = $('.answers', el)
       let pts: Point[] | null = part.box && boxed(part.box)

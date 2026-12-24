@@ -14,3 +14,5 @@ button,.btn{font:700 17px 'Atkinson Hyperlegible Next Variable',Verdana,sans-ser
 .seen{position:absolute;inset:0;display:none;place-items:center;padding:20px 20px 90px}.done .seen{display:grid}.seen img{max-width:100%;max-height:74vh;animation:in 1.6s both}@keyframes in{from{opacity:0}}@media(prefers-reduced-motion:reduce){.seen img{animation:none}}
 .night img{opacity:0}.night{background:#000}.night image{opacity:0;transition:opacity .7s}.night image.found{opacity:1}.night path{stroke:#fff}
 .spot{position:absolute;opacity:0;padding:0;min-height:0;border:0}.spot:focus{opacity:1;background:none}
+main:not(.land) h1{font-weight:800;margin-bottom:10px}.pic+.row{margin-top:18px}main:not(.land) .count{margin-bottom:10px}
+.said{font:400 28px/1.2 'Gochi Hand',cursive;min-height:2.4em}
