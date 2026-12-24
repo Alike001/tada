@@ -1,0 +1,78 @@
+// The heart of Tada: a drawing you explore with a finger and hear in the child's voice.
+import { $, esc, outline, wait } from './dom.ts'
+import type { Part } from './model.ts'
+import { middle, under } from './shape.ts'
+import * as sound from './sound.ts'
+
+export type Scene = { title: string; by: string; width: number; height: number; src: string; voice: () => Promise<AudioBuffer>; parts: Part[]; tada?: number[] }
+
+export function mount(el: HTMLElement, d: Scene) {
+  const mids = d.parts.map(p => middle(p.pts)), ratio = d.width / d.height
+  el.innerHTML = `
+    <div class="pic" style="aspect-ratio:${d.width}/${d.height}"><img alt="Drawing: ${esc(d.title)}. The buttons below play each part." src="${d.src}">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${d.parts.map(p => `<path d="${outline(p.pts)}"/>`).join('')}</svg>
+      <button class="main start">Start with sound</button></div>
+    <p class="said"></p>
+    <div class="row"><button class="main close">Close your eyes</button><button class="round">Take me round</button></div>
+    <h2>Every part of the drawing</h2>
+    <ul class="parts">${d.parts.map((p, i) => `<li><button data-i="${i}">${esc(p.name)}</button></li>`).join('')}</ul>
+    <div class="dark" role="dialog" aria-modal="true" aria-label="Close your eyes" hidden><p class="count" aria-live="polite"></p><div class="seen"><img alt="Drawing: ${esc(d.title)}" src="${d.src}"></div><button class="open">Open your eyes</button></div>`
+  const pic = $('.pic', el), dark = $('.dark', el), start = $('.start', el), said = $('.said', el), count = $('.count', el), lines = [...el.querySelectorAll('path')]
+  let voice: AudioBuffer | undefined, cur = -1, turn = 0, back: HTMLElement | null = null
+  const found = new Set<number>(), done = () => dark.classList.contains('done')
+
+  async function ready() { start.hidden = true; await sound.wake(); voice ??= await d.voice() }
+  const mark = (i: number) => { lines.forEach((l, k) => l.classList.toggle('on', k === i)); said.textContent = i < 0 ? '' : `“${d.parts[i].text}”` }
+  const tally = () => { if (!done()) count.textContent = `Found ${found.size} of ${d.parts.length}` }
+
+  async function hear(i: number) {
+    cur = i; mark(i); found.add(i); tally(); navigator.vibrate?.(18)
+    await sound.say(voice!, d.parts[i].start, d.parts[i].end, mids[i][0])
+    if (!dark.hidden && !done() && found.size === d.parts.length) {
+      dark.classList.add('done'); count.textContent = 'You found everything.'
+      if (d.tada) await sound.say(voice!, d.tada[0], d.tada[1])
+    }
+  }
+  function lead(x: number, y: number) {
+    const left = d.parts.map((_, i) => i).filter(i => !found.has(i)), pool = left.length ? left : d.parts.map((_, i) => i)
+    const [far, i] = pool.map(i => [Math.hypot(mids[i][0] - x, (mids[i][1] - y) / ratio), i]).sort((a, b) => a[0] - b[0])[0]
+    sound.guide(mids[i][0] - x, far)
+  }
+  function finger(box: HTMLElement) {
+    let down = false
+    const go = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect(), W = box === dark ? Math.min(r.width, r.height * ratio) : r.width, H = W / ratio
+      const x = (e.clientX - r.left - (r.width - W) / 2) / W, y = (e.clientY - r.top - (r.height - H) / 2) / H
+      const p = under(x, y, d.parts, W, H), i = p ? d.parts.indexOf(p) : -1
+      if (i >= 0) { sound.quiet(); if (i !== cur) hear(i) } else { if (!sound.talking()) cur = -1; lead(x, y) }
+    }
+    box.addEventListener('pointerdown', e => {
+      if ((e.target as HTMLElement).closest('button') || done() || !voice || !sound.awake()) return
+      e.preventDefault(); turn++; down = true; cur = -1
+      try { box.setPointerCapture(e.pointerId) } catch { /* finger already gone */ }
+      go(e)
+    })
+    box.addEventListener('pointermove', e => { if (down && !done()) go(e) })
+    for (const n of ['pointerup', 'pointercancel'] as const) box.addEventListener(n, () => { down = false; sound.quiet(); if (voice) sound.wake() })
+  }
+  finger(pic); finger(dark)
+
+  start.onclick = async () => { await ready(); said.textContent = 'Now slide a finger over the drawing.' }
+  $('.parts', el).onclick = async e => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; turn++; await ready(); hear(Number(b.dataset.i)) }
+  $('.round', el).onclick = async () => {
+    const mine = ++turn; await ready()
+    for (let i = 0; i < d.parts.length && mine === turn; i++) { await hear(i); await wait(350) }
+    if (mine === turn) mark(-1)
+  }
+  $('.close', el).onclick = async () => {
+    back = document.activeElement as HTMLElement; turn++; sound.hush(); mark(-1); found.clear(); cur = -1
+    dark.classList.remove('done'); dark.hidden = false; tally(); $('.open', el).focus()
+    document.documentElement.requestFullscreen?.().catch(() => {})
+    await ready()
+  }
+  const open = () => { turn++; sound.hush(); sound.quiet(); dark.hidden = true; cur = -1; if (document.fullscreenElement) document.exitFullscreen(); back?.focus() }
+  $('.open', el).onclick = open
+  const keys = (e: KeyboardEvent) => { if (dark.hidden) return; if (e.key === 'Escape') open(); if (e.key === 'Tab') { e.preventDefault(); $('.open', el).focus() } }
+  addEventListener('keydown', keys)
+  return () => { turn++; sound.hush(); sound.quiet(); removeEventListener('keydown', keys) }
+}
