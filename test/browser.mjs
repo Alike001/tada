@@ -12,10 +12,12 @@ const q = s => `document.querySelector('${s}')`, click = t => J(`(()=>{const b=[
 let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok  ' : 'FAIL', n, x); if (!v) bad++ }
 await S('Runtime.enable'); await S('Page.enable'); await S('DOM.enable'); await S('Network.enable'); await S('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await S('Emulation.setTouchEmulationEnabled', { enabled: true })
 if (!live) await S('Network.setBlockedURLs', { urls: ['*/api/tell'] })
+// The first two tries to load the voice fail, as on a weak connection
+await S('Page.addScriptToEvaluateOnNewDocument', { source: "{let n=0;const f=fetch;window.fetch=(u,o)=>String(u).endsWith('voice.mp3')&&n++<2?Promise.reject(new TypeError('dropped')):f(u,o)}" })
 await S('Page.navigate', { url: base }); ok('home opens with the sample drawing', await until("document.querySelectorAll('#try .parts button').length==6"))
 await J(q('#try .start') + '.click()'); await until(q('#try .said') + ".textContent.startsWith('Now slide')")
 for (const [n, [x, y]] of [[.1, .85], [.43, .57], [.61, .5]].entries()) { const p = await J(`(()=>{const b=${q('#try .pic')}.getBoundingClientRect();return{x:b.x+b.width*${x},y:b.y+b.height*${y}}})()`); await S('Input.dispatchTouchEvent', { type: n ? 'touchMove' : 'touchStart', touchPoints: [p] }); await z(300) }
-ok('a sliding finger finds the door and Mummy in the dark', await until("document.querySelectorAll('#try image.found').length>=2&&" + q('#try .said') + ".textContent.includes('Mummy')"))
+ok('a sliding finger finds the door and Mummy in the dark', await until("document.querySelectorAll('#try image.found').length>=2&&" + q('#try .said') + ".textContent.includes('Mummy')"), await J("(()=>{const r=document.querySelector('#try .pic').getBoundingClientRect();return [document.querySelector('#try .said').textContent,document.querySelectorAll('#try image.found').length+' found',Math.round(r.top)+' to '+Math.round(r.bottom)+' of '+innerHeight].join(', ')})()"))
 ok('the other picture shows where the finger is', await J('!' + q('.finger') + '.hidden')); await S('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 const { nodes } = await S('Accessibility.getFullAXTree'), names = nodes.filter(n => n.role?.value == 'button' && !n.ignored).map(n => n.name?.value)
 ok('a screen reader finds every part on the picture and in the list', ['The front door', 'Upstairs', 'Mummy', 'Me', 'The tall flower', 'The sun'].every(n => names.filter(m => m == n).length == 2))

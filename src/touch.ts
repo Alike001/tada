@@ -70,7 +70,9 @@ export function mount(el: HTMLElement, d: Scene, { night = false, hint = '', par
   }
   finger(pic); finger(dark)
 
-  start.onclick = async () => { const r = pic.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) pic.scrollIntoView({ block: 'center', behavior: 'instant' }); if (await ready()) said.textContent = 'Now slide a finger over the drawing. The tone rises as you get closer.' }
+  // The finger needs the whole picture on screen. Checked again after loading, because late fonts can push it down.
+  const show = () => { const r = pic.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) pic.scrollIntoView({ block: 'center', behavior: 'instant' }) }
+  start.onclick = async () => { show(); const ok = await ready(); await document.fonts.ready; show(); if (ok) said.textContent = 'Now slide a finger over the drawing. The tone rises as you get closer.' }
   // A screen reader's double tap arrives as a click with no finger behind it
   pic.onclick = async e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.spot'); if (b && !sound.talking() && await ready()) { turn++; hear(Number(b.dataset.i)) } }
   $('.parts', el).onclick = async e => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; turn++; if (await ready()) hear(Number(b.dataset.i)) }

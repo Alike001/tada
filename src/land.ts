@@ -1,6 +1,6 @@
 // The landing page. Its first screen is the product itself, working.
 import { $, esc, outline } from './dom.ts'
-import { sample } from './sample.ts'
+import { sample, tobi } from './sample.ts'
 import { middle } from './shape.ts'
 import * as sound from './sound.ts'
 import { mount } from './touch.ts'
@@ -79,6 +79,7 @@ export function land(app: HTMLElement) {
 <section class="end"><h2>There’s a drawing on your fridge right now.</h2><p class="lead">Ask the artist about it.</p><a class="btn" href="#/new">Add a drawing</a></section>
 <footer><p>Drawing shared by <a href="https://commons.wikimedia.org/wiki/File:Barnebilde_tegning_med_sol_og_blomster.jpg">Øyvind Holmstad</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, straightened and brightened.</p><p>Made by Hammed Ali Oyeleye for Slay Hacks 2026.</p></footer>`
 
+  tobi().catch(() => {}) // Start asks again if this fails
   // Sighted visitors watch the finger on the left while the right stays dark.
   const twin = $('.twin', app), finger = $('.finger', twin), lines = [...twin.querySelectorAll('path')]
   const off = mount($('#try', app), sample, {
