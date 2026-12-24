@@ -1,5 +1,5 @@
 // The whole product in real Chrome, phone-sized: node test/browser.mjs MIC.wav [live] (needs `npm run dev`)
-import { spawn } from 'node:child_process'; import { mkdtempSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'
+import { spawn } from 'node:child_process'; import { mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'
 const [mic, live] = process.argv.slice(2), dir = mkdtempSync(tmpdir() + '/tada-'), base = 'http://localhost:5173/'
 const c = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--remote-debugging-port=0', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + mic + '%noloop', '--user-data-dir=' + dir, 'about:blank'])
 const port = await new Promise(r => c.stderr.on('data', d => { const m = /:(\d+)\/devtools/.exec(d); if (m) r(m[1]) }))
@@ -40,6 +40,12 @@ console.log(seen); ok(live ? 'the AI found places' : 'works with no AI at all', 
 await until(q('form')); await J(q('[name=title]') + ".value='<b>Our</b> house';" + q('[name=by]') + ".value='Tobi'"); await click('Save my drawing')
 ok('saved and opened', await until("location.hash.startsWith('#/see/')&&!!" + q('#it .start'))); ok('names are shown as plain text', await J(q('h1') + ".textContent=='<b>Our</b> house'"))
 await J(q('#it .parts button') + '.click()'); await z(400); ok('the voice plays', await J(q('#it path.on') + '!=null'))
-await shot('see'); await S('Page.reload'); ok('still there after closing the app', await until(q('#it .start')))
+await shot('see')
+await S('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir }); await click('Send this drawing'); ok('packs one file for family', await until(q('.status') + ".textContent.startsWith('Saved')"))
+let sent; for (let i = 0; i < 25 && !sent; i++) { sent = readdirSync(dir).find(f => f.endsWith('.html')); await z(200) }
+const back = await J('location.href'); await S('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await S('Page.navigate', { url: 'file://' + dir + '/' + encodeURIComponent(sent) })
+ok('the file opens with no internet', await until("!!" + q('#it .start')) && await J(q('h1') + ".textContent=='<b>Our</b> house'"), `${sent} ${(statSync(dir + '/' + sent).size / 1e6).toFixed(1)} MB`)
+await J(q('#it .parts button') + '.click()'); await z(500); ok('and the child speaks from it', await J(q('#it path.on') + '!=null')); await shot('sent')
+await S('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await S('Page.navigate', { url: back }); await until(q('#it .start')); await S('Page.reload'); ok('still there after closing the app', await until(q('#it .start')))
 await S('Page.navigate', { url: base + '#/mine' }); ok('it is in the gallery', await until("document.querySelectorAll('.gallery li').length==1"))
 ok('no errors on the page', !errs.length, errs.join()); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); c.kill(); process.exit(bad ? 1 : 0)

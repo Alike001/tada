@@ -3,6 +3,15 @@ import { Busy, hear, look, split } from '../lib/groq.ts'
 import { readParts, type Word } from '../lib/parts.ts'
 
 const LIMIT = 4_000_000
+const PER_HOUR = 12, seen = new Map<string, number[]>() // kept in memory only, forgotten within the hour
+/** One visitor cannot use up the free AI for everyone. Over the limit, the child points by hand instead. */
+function tooMany(req: Request, now = Date.now()) {
+  const who = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local'
+  for (const [k, v] of seen) { const left = v.filter(t => now - t < 3_600_000); if (left.length) seen.set(k, left); else seen.delete(k) }
+  const mine = seen.get(who) ?? []
+  if (mine.length >= PER_HOUR) return true
+  seen.set(who, [...mine, now]); return false
+}
 const bad = (status: number, error: string) => Response.json({ error }, { status })
 
 export async function POST(req: Request): Promise<Response> {
@@ -11,6 +20,8 @@ export async function POST(req: Request): Promise<Response> {
   try { form = await req.formData() } catch { return bad(400, 'bad-request') }
   const voice = form.get('voice'), picture = form.get('picture'), width = Number(form.get('width')), height = Number(form.get('height'))
   if (!(voice instanceof File) || !(picture instanceof File) || picture.type !== 'image/jpeg' || !(width > 0 && height > 0)) return bad(400, 'bad-request')
+
+  if (tooMany(req)) return bad(429, 'busy')
 
   let words: Word[]
   try { words = await hear(voice, voice.type.includes('mp4') ? 'talk.mp4' : voice.type.includes('wav') ? 'talk.wav' : 'talk.webm') } catch (e) { return bad(503, e instanceof Busy ? 'busy' : 'failed') }
