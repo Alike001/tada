@@ -6,11 +6,12 @@ import * as sound from './sound.ts'
 
 export type Scene = { title: string; by: string; width: number; height: number; src: string; voice: () => Promise<AudioBuffer>; parts: Part[]; tada?: number[] }
 
-export function mount(el: HTMLElement, d: Scene) {
+/** `night` hides the drawing and lets each part appear only once it has been heard. */
+export function mount(el: HTMLElement, d: Scene, night = false) {
   const mids = d.parts.map(p => middle(p.pts)), ratio = d.width / d.height
   el.innerHTML = `
-    <div class="pic" style="aspect-ratio:${d.width}/${d.height}"><img alt="Drawing: ${esc(d.title)}. The buttons below play each part." src="${d.src}">
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${d.parts.map(p => `<path d="${outline(p.pts)}"/>`).join('')}</svg>
+    <div class="pic${night ? ' night' : ''}" style="aspect-ratio:${d.width}/${d.height}"><img alt="Drawing: ${esc(d.title)}. The buttons below play each part." src="${d.src}">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${night ? d.parts.map((p, i) => `<clipPath id="cut${i}"><polygon points="${p.pts.map(q => `${q[0] * 1000},${q[1] * 1000}`).join(' ')}"/></clipPath><image href="${d.src}" width="1000" height="1000" preserveAspectRatio="none" clip-path="url(#cut${i})"/>`).join('') : ''}${d.parts.map(p => `<path d="${outline(p.pts)}"/>`).join('')}</svg>
       <button class="main start">Start with sound</button></div>
     <p class="said"></p>
     <div class="row"><button class="main close">Close your eyes</button><button class="round">Take me round</button></div>
@@ -22,11 +23,11 @@ export function mount(el: HTMLElement, d: Scene) {
   const found = new Set<number>(), done = () => dark.classList.contains('done')
 
   async function ready() { start.hidden = true; await sound.wake(); voice ??= await d.voice() }
-  const mark = (i: number) => { lines.forEach((l, k) => l.classList.toggle('on', k === i)); said.textContent = i < 0 ? '' : `“${d.parts[i].text}”` }
+  const mark = (i: number) => { el.querySelectorAll('.parts button').forEach((b, k) => b.classList.toggle('on', k === i)); lines.forEach((l, k) => l.classList.toggle('on', k === i)); said.textContent = i < 0 ? '' : `“${d.parts[i].text}”` }
   const tally = () => { if (!done()) count.textContent = `Found ${found.size} of ${d.parts.length}` }
 
   async function hear(i: number) {
-    cur = i; mark(i); found.add(i); tally(); navigator.vibrate?.(18)
+    cur = i; mark(i); found.add(i); tally(); el.querySelectorAll('image')[i]?.classList.add('found'); navigator.vibrate?.(18)
     await sound.say(voice!, d.parts[i].start, d.parts[i].end, mids[i][0])
     if (!dark.hidden && !done() && found.size === d.parts.length) {
       dark.classList.add('done'); count.textContent = 'You found everything.'

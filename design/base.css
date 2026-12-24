@@ -1,0 +1,6 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';@import '@fontsource/gochi-hand/latin-400.css';@import '../src/style.css';
+body{font-family:'Atkinson Hyperlegible Next Variable',Verdana,sans-serif;font-size:18px;color:#15130f}button,.btn,form input{font-family:inherit;font-size:18px}
+.pick{display:flex;gap:20px;padding:8px 24px;font-size:15px;border-bottom:1px solid #bbb;background:#fff;color:#15130f}main{max-width:none;padding:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,4vw,56px)}.logo{font:400 38px/1 'Gochi Hand',cursive}
+.how{padding:clamp(48px,7vw,96px) clamp(20px,4vw,56px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,64px);max-width:1320px;margin:auto}.how h2{grid-column:1/-1;font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0;max-width:18em}.how h3{font-size:22px;margin:14px 0 4px}.how img{width:100%;border:2px solid;display:block;aspect-ratio:4/3;object-fit:cover}
+.note{font-size:15px;max-width:60em;padding:0 clamp(20px,4vw,56px) 40px}@media(max-width:800px){.how{grid-template-columns:1fr}}
