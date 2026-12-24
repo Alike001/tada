@@ -17,3 +17,6 @@ button,.btn{font:700 17px 'Atkinson Hyperlegible Next Variable',Verdana,sans-ser
 main:not(.land) h1{font-weight:800;margin-bottom:10px}.pic+.row{margin-top:18px}main:not(.land) .count{margin-bottom:10px}
 .said{font:400 28px/1.2 'Gochi Hand',cursive;min-height:2.4em}
 .steps{list-style:none;padding:0;display:flex;gap:8px;margin:6px 0 18px}.steps li{flex:1;max-width:190px;border-top:6px solid #ccc;padding-top:6px;font-size:16px}.steps [aria-current]{border-color:#15130f;font-weight:700}#app:not(.land) .pic:not(:has(.start)){max-height:46vh}
+main:not(.land){max-width:1400px;margin:0;padding:10px clamp(20px,4vw,56px) 60px}main:not(.land) .pic{margin:0}.gallery{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:34px 28px}.gallery li{min-width:0}.gallery li>a:first-child{overflow-wrap:anywhere;font-size:20px}.gallery img{display:block;margin-bottom:8px}.gallery .row{margin-top:10px}.gallery .row>*{padding:8px 18px;min-height:46px;display:inline-flex;align-items:center}.gallery .main{color:#fff}
+@media(min-width:1000px){#it{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);column-gap:48px;grid-template-rows:auto auto auto 1fr;align-items:start}#it .pic{grid-row:1/5}#it>:not(.pic,.dark){grid-column:2}#it .said{margin-top:0}}
+@media(max-width:999px){.gallery:has(li:only-child){max-width:420px}}

@@ -4,7 +4,7 @@ import './land.css'
 import { $, esc } from './dom.ts'
 import { land } from './land.ts'
 import { make } from './make.ts'
-import { all, load, remove } from './model.ts'
+import { all, load, remove, type Drawing } from './model.ts'
 import { send } from './send.ts'
 import * as sound from './sound.ts'
 import { mount } from './touch.ts'
@@ -12,11 +12,22 @@ import { mount } from './touch.ts'
 const app = $('#app')
 let leave = () => {}, here = ''
 
-async function mine() {
+/** Asks first, because the voice cannot be brought back. */
+async function removed(d: Drawing) {
+  if (!confirm(`Delete “${d.title}” and the voice with it? This cannot be undone.`)) return false
+  await remove(d.id); return true
+}
+async function mine(): Promise<() => void> {
   const urls: string[] = [], list = await all().catch(() => [])
-  app.innerHTML = `<h1 tabindex="-1">Your drawings</h1>${list.length ? `<p class="lead">Saved on this device only.</p><ul class="gallery">${list.map(d => { const u = URL.createObjectURL(d.picture); urls.push(u); return `<li><a href="#/see/${d.id}"><img alt="" src="${u}"><b>${esc(d.title)}</b>${d.by ? ` by ${esc(d.by)}` : ''}</a></li>` }).join('')}</ul>` : '<p class="lead">None yet. The first one takes about two minutes.</p>'}<p class="after"><a class="btn main" href="#/new">Add a drawing</a></p>`
+  const card = (d: Drawing) => {
+    const u = URL.createObjectURL(d.picture), n = d.parts.length; urls.push(u)
+    return `<li><a href="#/see/${d.id}"><img alt="" src="${u}"><b>${esc(d.title)}</b></a><p>${d.by ? `By ${esc(d.by)}. ` : ''}${n} ${n === 1 ? 'part' : 'parts'} to find.</p><p class="row"><a class="btn main" href="#/see/${d.id}" aria-label="Open ${esc(d.title)}">Open</a><button data-id="${d.id}" aria-label="Delete ${esc(d.title)}">Delete</button></p></li>`
+  }
+  app.innerHTML = `<h1 tabindex="-1">Your drawings</h1>${list.length ? `<p class="lead">Saved on this device only.</p><ul class="gallery">${list.map(card).join('')}</ul>` : '<p class="lead">None yet. The first one takes about two minutes.</p>'}<p class="row after"><a class="btn main" href="#/new">Add a drawing</a>${list.length ? '' : '<a class="btn" href="#/new/tobi">Try it with Tobi’s drawing</a>'}</p>`
   $('h1').focus()
-  return () => urls.forEach(u => URL.revokeObjectURL(u))
+  const free = () => urls.forEach(u => URL.revokeObjectURL(u))
+  app.querySelectorAll<HTMLButtonElement>('.gallery button').forEach(b => { b.onclick = async () => { if (await removed(list.find(d => d.id === b.dataset.id)!)) route() } })
+  return free
 }
 async function see(id: string) {
   const d = await load(id).catch(() => undefined)
@@ -29,7 +40,7 @@ async function see(id: string) {
     try { say.textContent = { sent: 'Sent.', saved: 'Saved to your downloads. You can attach it to a message.', closed: '' }[await send(d)] } catch { say.textContent = 'The file could not be made. Please try again.' }
     b.disabled = false
   }
-  $('.delete').onclick = async () => { if (confirm(`Delete “${d.title}” and the voice with it? This cannot be undone.`)) { await remove(id); location.hash = '#/mine' } }
+  $('.delete').onclick = async () => { if (await removed(d)) location.hash = '#/mine' }
   const off = mount($('#it'), { ...d, src, voice: () => sound.decode(d.voice) })
   return () => { off(); URL.revokeObjectURL(src) }
 }

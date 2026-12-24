@@ -49,7 +49,9 @@ const back = await J('location.href'); await S('Network.emulateNetworkConditions
 ok('the file opens with no internet', await until("!!" + q('#it .start')) && await J(q('h1') + ".textContent=='<b>Our</b> house'"), `${sent} ${(statSync(dir + '/' + sent).size / 1e6).toFixed(1)} MB`)
 await J(q('#it .parts button') + '.click()'); ok('and the child speaks from it', await until(q('#it path.on') + '!=null')); await shot('sent')
 await S('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await S('Page.navigate', { url: back }); await until(q('#it .start')); await S('Page.reload'); ok('still there after closing the app', await until(q('#it .start')))
-await S('Page.navigate', { url: base + '#/mine' }); ok('it is in the gallery', await until("document.querySelectorAll('.gallery li').length==1"))
+await S('Page.navigate', { url: base + '#/mine' }); ok('it is in the gallery', await until("document.querySelectorAll('.gallery li').length==1")); await shot('mine')
+await J('window.confirm=()=>false'); await click('Delete'); await z(300); ok('saying no keeps the drawing', await J("document.querySelectorAll('.gallery li').length==1"))
+await J('window.confirm=()=>true'); await click('Delete'); ok('a drawing can be deleted from the list', await until("!document.querySelector('.gallery')&&document.body.textContent.includes('None yet')"))
 await S('Page.navigate', { url: base + '#/new/tobi' }); ok('Tobi’s drawing opens with no photo needed', await until("!!" + q('.tobi'))); ok('the button is on screen without scrolling', await J(q('.tobi') + '.getBoundingClientRect().bottom<=innerHeight')); await shot('tobi')
 if (!live) { await click('Use Tobi'); ok('it works with no microphone', await until(q('#app>.count') + "?.textContent.startsWith('Part 1 of')")) }
 ok('no errors on the page', !errs.length, errs.join()); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); c.kill(); process.exit(bad ? 1 : 0)
