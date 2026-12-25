@@ -2,6 +2,8 @@
 
 **Try it: [tada-drawings.vercel.app](https://tada-drawings.vercel.app)**. Press "Start with sound", then slide a finger over the black side.
 
+**Watch the demo (3 minutes): [youtu.be/ofhspaC7MIY](https://youtu.be/ofhspaC7MIY)**
+
 A child tells the story of their drawing. A parent who can't see it slides a finger over the picture and hears each part in the child's own voice.
 
 ![Left: the drawing Tobi made. Right: what his mum sees, black, with the tall flower showing where her finger has been.](docs/touch.jpg)
