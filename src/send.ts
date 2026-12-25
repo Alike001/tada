@@ -23,6 +23,8 @@ export async function pack(d: Drawing) {
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><p>To hear this drawing, open this file in a web browser such as Chrome.</p><script type="application/json" id="tada">${data}</script><script>${player.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
   return new File([page], `${d.title.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'drawing'}.html`, { type: 'text/html' })
 }
+/** Can this device pass a file straight to other apps? Phones mostly can, laptops mostly can't. */
+export const canSend = () => !!navigator.canShare?.({ files: [new File([''], 'a.html', { type: 'text/html' })] })
 /** Opens the phone's own share list, or saves the file where there isn't one. */
 export async function send(d: Drawing): Promise<'sent' | 'saved' | 'closed'> {
   const file = await pack(d)

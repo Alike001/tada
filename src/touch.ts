@@ -31,6 +31,7 @@ export function mount(el: HTMLElement, d: Scene, { night = false, hint = '', par
   const found = new Set<number>(), done = () => dark.classList.contains('done')
 
   async function ready() {
+    if (!voice) said.textContent = 'Getting the sound ready.'
     start.hidden = true
     try { await sound.wake(); voice ??= await d.voice(); return true } catch { start.hidden = false; said.textContent = 'The sound could not be loaded. Please check your connection and try again.'; return false }
   }
@@ -57,7 +58,10 @@ export function mount(el: HTMLElement, d: Scene, { night = false, hint = '', par
       const x = (e.clientX - r.left - (r.width - W) / 2) / W, y = (e.clientY - r.top - (r.height - H) / 2) / H
       if (box === pic) follow?.(Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y)))
       const p = under(x, y, d.parts, W, H), i = p ? d.parts.indexOf(p) : -1
-      if (i >= 0) { sound.quiet(); if (i !== cur) hear(i) } else { if (!sound.talking()) cur = -1; lead(x, y) }
+      if (i >= 0) { sound.quiet(); if (i !== cur) hear(i) } else {
+        if (!sound.talking()) { cur = -1; mark(-1); said.textContent = 'Nobody talked about this spot. Follow the tone.' }
+        lead(x, y)
+      }
     }
     box.addEventListener('pointerdown', e => {
       if ((e.target as HTMLElement).closest('.start,.open') || done() || !voice || !sound.awake()) return
